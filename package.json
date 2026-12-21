@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "start": "vite preview",
-    "test": "node --test gemini.test.js"
+    "test": "node --test gemini.test.js",
+    "site": "vite build && node package-site.js"
   },
   "keywords": [],
   "author": "",
