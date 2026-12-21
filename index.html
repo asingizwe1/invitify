@@ -22,14 +22,27 @@
       </nav>
       <article id="details">
         <label
-          >Occasion<select id="occasion">
+          >Occasion<input
+            id="occasion"
+            maxlength="90"
+            placeholder="Type anything, e.g. a rooftop date"
+            list="ideas"
+            autocomplete="off"
+          />
+          <datalist id="ideas">
+            <option>Sunset walk</option>
+            <option>City date</option>
+            <option>Coffee date</option>
+            <option>Morning hike</option>
+            <option>Beach picnic</option>
+            <option>Movie night</option>
             <option>Christmas</option>
             <option>Birthday</option>
             <option>Graduation</option>
-            <option>Celebration</option>
-          </select></label
+          </datalist></label
         >
-        <label>Event title<input id="title" maxlength="38" /></label>
+        <button id="hint" hidden>Draw this occasion with Gemini →</button
+        ><label>Event title<input id="title" maxlength="38" /></label>
         <div class="pair">
           <label>Date<input type="date" id="date" /></label
           ><label>Time<input type="time" id="time" /></label>
@@ -39,6 +52,35 @@
         <div id="moods"></div>
       </article>
       <article id="style" hidden>
+        <label
+          >Background<select id="scene">
+            <option>City</option>
+            <option>Park</option>
+            <option>Mountains</option>
+            <option>Coast</option>
+            <option>Cafe</option>
+            <option>Studio</option>
+            <option>Festive</option>
+          </select></label
+        >
+        <label
+          >Light<select id="light">
+            <option>Dawn</option>
+            <option>Day</option>
+            <option>Sunset</option>
+            <option>Night</option>
+          </select></label
+        >
+        <label
+          >Foreground<select id="subject">
+            <option>Couple</option>
+            <option>Walkers</option>
+            <option>Coffee</option>
+            <option>Boat</option>
+            <option>None</option>
+            <option>Illustration</option>
+          </select></label
+        >
         <b>Color palette</b>
         <div id="colors"></div>
         <label>Personal message<input id="message" maxlength="44" /></label

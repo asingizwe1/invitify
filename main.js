@@ -40,25 +40,92 @@ const icons = () =>
     },
   });
 let s = {
-  title: "Christmas Party",
-  occasion: "Christmas",
+  title: "A Walk at Sunset",
+  scene: "Park",
+  light: "Sunset",
+  subject: "Walkers",
+  art: [],
+  occasion: "Sunset walk",
   date: "2026-12-25",
   time: "18:00",
   place: "Kampala, Uganda",
   message: "Y O U ’ R E   I N V I T E D",
   mood: "Joyful",
-  color: "Midnight",
+  color: "Pine",
   speed: 2,
   snow: true,
 };
 try {
   Object.assign(s, JSON.parse(localStorage.invitify || "{}"));
 } catch {}
+function suggest(value) {
+  const v = value.toLowerCase(),
+    walk = /walk|stroll|hike|jog|run/.test(v),
+    cafe = /coffee|café|cafe|brunch|tea\b/.test(v),
+    date = /date|romantic|anniversary|wedding|valentine/.test(v),
+    sea = /beach|sea\b|lake|coast|sail|ocean/.test(v),
+    classic = /^(christmas|birthday|graduation|celebration)( party)?$/i.test(
+      value,
+    );
+  const scene = classic
+    ? "Festive"
+    : /city|skyline|urban|rooftop|downtown|kampala/.test(v)
+      ? "City"
+      : sea
+        ? "Coast"
+        : /mountain|hike|camping/.test(v)
+          ? "Mountains"
+          : /park|picnic|garden|forest/.test(v)
+            ? "Park"
+            : cafe
+              ? "Cafe"
+              : walk
+                ? "Park"
+                : date || /dinner|night/.test(v)
+                  ? "City"
+                  : "Studio";
+  return {
+    scene,
+    subject: classic
+      ? "None"
+      : cafe
+        ? "Coffee"
+        : walk
+          ? "Walkers"
+          : date
+            ? "Couple"
+            : sea
+              ? "Boat"
+              : "None",
+    light: /morning|sunrise|dawn/.test(v)
+      ? "Dawn"
+      : /night|stargaz/.test(v)
+        ? "Night"
+        : /sunset|evening/.test(v)
+          ? "Sunset"
+          : scene === "City"
+            ? "Night"
+            : "Day",
+    color:
+      scene === "Park"
+        ? "Pine"
+        : scene === "Cafe" || date || /birthday/.test(v)
+          ? "Berry"
+          : scene === "Studio"
+            ? "Plum"
+            : "Midnight",
+    art: [],
+  };
+}
+try {
+  if (!JSON.parse(localStorage.invitify || "{}").scene)
+    Object.assign(s, suggest(s.occasion));
+} catch {}
 const moods = {
   Joyful: ["😄", "Y O U ’ R E   I N V I T E D"],
-  Excited: ["🤩", "LET’S GET THIS PARTY STARTED!"],
-  Cozy: ["☺️", "Come spend the evening with us"],
-  Playful: ["😜", "Bring your best dance moves!"],
+  Excited: ["🤩", "CAN’T WAIT TO SEE YOU!"],
+  Cozy: ["☺️", "Let’s spend some time together"],
+  Playful: ["😜", "Let’s make it a day to remember!"],
   Loving: ["🥰", "With love, just for you"],
 };
 let t = 0,
@@ -66,6 +133,11 @@ let t = 0,
   last = 0;
 function sync() {
   for (let k in s) if (el(k)) el(k)[k === "snow" ? "checked" : "value"] = s[k];
+
+  el("hint").hidden = s.scene !== "Studio" || s.subject !== "None";
+  el("scene").lastElementChild.disabled =
+    !/christmas|birthday|graduation|celebration/i.test(s.occasion);
+  el("subject").lastElementChild.disabled = !s.art?.length;
   for (let b of document.querySelectorAll("[data-key]")) {
     b.classList.toggle("on", s[b.dataset.key] === b.title);
     b.setAttribute("aria-pressed", b.classList.contains("on"));
@@ -88,14 +160,33 @@ for (let k in s)
             ? Number(e.target.value)
             : e.target.value;
       if (k === "occasion") {
-        s.title = s.occasion + (s.occasion === "Celebration" ? "" : " Party");
-        s.color = {
-          Birthday: "Berry",
-          Graduation: "Plum",
-          Christmas: "Midnight",
-          Celebration: "Pine",
-        }[s.occasion];
+        let name = s.occasion.trim();
+        Object.assign(s, suggest(name));
+        if (Object.values(moods).some((m) => m[1] === s.message))
+          s.message = moods[s.mood][1];
+        s.title = (
+          name +
+          (s.scene === "Festive" && !/party|celebration/i.test(name)
+            ? " Party"
+            : "")
+        ).slice(0, 38);
       }
+      if (
+        k === "scene" &&
+        s.scene === "Festive" &&
+        !/christmas|birthday|graduation|celebration/i.test(s.occasion)
+      ) {
+        s.scene = "Studio";
+      }
+      if (k === "scene" && s.scene !== "Festive" && s.subject === "None")
+        s.subject =
+          { Cafe: "Coffee", Park: "Walkers", City: "Couple", Coast: "Boat" }[
+            s.scene
+          ] || "None";
+      if (k === "subject" && s.scene === "Festive" && s.subject !== "None")
+        s.scene = "Studio";
+      if (k === "light" && s.scene === "Festive") s.scene = "City";
+
       sync();
     };
 for (let k of ["mood", "color"])
@@ -173,13 +264,16 @@ function modal(title, html) {
   el("body").innerHTML = html;
   dialog.showModal();
 }
+el("hint").onclick = () => el("ai").click();
 el("ai").onclick = () => {
   modal(
     "Customize with Gemini",
-    '<textarea rows="4" maxlength="800" placeholder="Make Santa dance faster and write a warm invitation for my cousins…"></textarea><p>Your instructions and current card details will be sent to Gemini.</p><button class="purple">Apply changes</button>',
+    '<textarea rows="4" maxlength="800" placeholder="Try a date on a rooftop overlooking the city at night…"></textarea><p>Leave blank to design for your occasion. Gemini edits the design and wording. Date, time and location stay fixed.</p><button class="purple">Generate scene</button>',
   );
   $("#body button").onclick = async (e) => {
-    let instruction = $("textarea").value.trim();
+    let instruction =
+      $("textarea").value.trim() ||
+      "Illustrate the current occasion. Pick a matching scene and subject. Keep my selected mood, title, and event facts.";
     if (!instruction) return;
     const btn = e.currentTarget;
     btn.disabled = true;
@@ -188,18 +282,22 @@ el("ai").onclick = () => {
       let r = await fetch("/api/design", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ instruction, draft: s }),
+          body: JSON.stringify({
+            instruction,
+            draft: { ...s, art: undefined },
+          }),
         }),
         data = await r.json();
       if (!r.ok) throw Error(data.error);
       if (!btn.isConnected || !dialog.open) return;
-      for (let k of ["message", "title", "place"])
+      for (let k of ["message", "title", "place", "occasion"])
         data[k] = data[k].slice(0, el(k).maxLength);
       for (let k of ["date", "time"]) {
         let input = el(k).cloneNode();
         input.value = data[k];
         if (!input.value) data[k] = s[k];
       }
+      if (!data.art) data.art = [];
       let old = s;
       s = data;
       sync();

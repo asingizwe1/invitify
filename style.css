@@ -345,3 +345,14 @@ aside.big canvas {
     display: none;
   }
 }
+#hint {
+  color: #6236cc;
+  padding: 0;
+  margin: -5px 0 14px;
+  border: none;
+  font-size: 13px;
+}
+#colors button.on {
+  outline: 2px solid #6535db;
+  outline-offset: 2px;
+}

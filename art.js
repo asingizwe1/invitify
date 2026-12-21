@@ -1,3 +1,4 @@
+import { landscape } from "./landscape.js";
 export const palettes = {
   Midnight: ["#101737", "#295080"],
   Berry: ["#500e34", "#ba4553"],
@@ -20,12 +21,14 @@ export function when(s) {
     .join("   •   ");
 }
 export function draw(c, s, t) {
+  if (s.scene && s.scene !== "Festive")
+    return landscape(c, s, t, palettes[s.color], when(s));
   const { sin, cos, PI } = Math,
     T = t * PI * 2,
     a = T * s.speed * (s.mood === "Cozy" ? 1 : 3),
     w = sin(a),
     b = cos(a * 2),
-    xmas = s.occasion === "Christmas",
+    xmas = /christmas/i.test(s.occasion),
     white = "#fff9e9",
     gold = "#ffda79",
     red = "#ed3e40",
@@ -175,7 +178,7 @@ export function draw(c, s, t) {
   } else {
     dot(0, 0, 102, "#ffa951");
     dot(0, -5, 98, gold);
-    if (s.occasion === "Graduation") {
+    if (/graduation/i.test(s.occasion)) {
       box(-66, -103, 132, 46, 9, ink);
       path("M-114 -110L0 -144L114 -110L0 -76Z", ink);
       path("M0 -111L98 -106V-50", gold, 6);
